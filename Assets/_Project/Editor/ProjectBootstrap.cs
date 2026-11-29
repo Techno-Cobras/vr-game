@@ -197,24 +197,7 @@ namespace VrGame.Editor
 
         private static void CreateEnvironment()
         {
-            var lightObject = new GameObject("Directional Light");
-            var light = lightObject.AddComponent<Light>();
-            light.type = LightType.Directional;
-            light.intensity = 1.1f;
-            lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-
-            var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            floor.name = "Floor";
-            floor.transform.localScale = new Vector3(2f, 1f, 2f);
-            floor.GetComponent<Renderer>().sharedMaterial = CreateMaterial("FloorMaterial", new Color(0.12f, 0.16f, 0.2f));
-
-            var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            cube.name = "Grab Cube";
-            cube.transform.SetPositionAndRotation(new Vector3(0f, 1.2f, 1.2f), Quaternion.identity);
-            cube.transform.localScale = Vector3.one * 0.25f;
-            cube.AddComponent<Rigidbody>();
-            cube.AddComponent<XRGrabInteractable>();
-            cube.GetComponent<Renderer>().sharedMaterial = CreateMaterial("GrabMaterial", new Color(0.1f, 0.55f, 0.95f));
+            GreenhouseEnvironmentBuilder.Build();
         }
 
         private static void CreateWorldSpaceUi()
@@ -225,9 +208,9 @@ namespace VrGame.Editor
             var canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             var rect = canvasObject.GetComponent<RectTransform>();
-            rect.sizeDelta = new Vector2(600f, 240f);
-            rect.localScale = Vector3.one * 0.0015f;
-            rect.SetPositionAndRotation(new Vector3(0f, 1.5f, 2f), Quaternion.Euler(0f, 180f, 0f));
+            rect.sizeDelta = new Vector2(900f, 300f);
+            rect.localScale = Vector3.one * 0.00135f;
+            rect.SetPositionAndRotation(new Vector3(0f, 2.15f, 3.35f), Quaternion.identity);
 
             var panel = new GameObject("Button", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
             panel.transform.SetParent(canvasObject.transform, false);
@@ -236,36 +219,37 @@ namespace VrGame.Editor
             panelRect.anchorMax = Vector2.one;
             panelRect.offsetMin = Vector2.zero;
             panelRect.offsetMax = Vector2.zero;
-            panel.GetComponent<Image>().color = new Color(0.05f, 0.07f, 0.1f, 0.92f);
+            panel.GetComponent<Image>().color = new Color(0.055f, 0.10f, 0.09f, 0.97f);
 
-            var label = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
-            label.transform.SetParent(panel.transform, false);
-            var text = label.GetComponent<Text>();
-            text.text = "VR GAME — STARTUP READY";
-            text.alignment = TextAnchor.MiddleCenter;
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.fontSize = 42;
-            text.color = Color.white;
-            var labelRect = label.GetComponent<RectTransform>();
-            labelRect.anchorMin = Vector2.zero;
-            labelRect.anchorMax = Vector2.one;
-            labelRect.offsetMin = Vector2.zero;
-            labelRect.offsetMax = Vector2.zero;
+            var title = CreateUiText(panel.transform, "Травная аптека", new Vector2(0f, 72f), new Vector2(840f, 100f), 48, FontStyle.Bold);
+            title.color = new Color(.97f, .84f, .48f);
+            CreateUiText(
+                panel.transform,
+                "Посади  →  Вырасти и собери  →  Приготовь  →  Доставь",
+                new Vector2(0f, -35f),
+                new Vector2(840f, 100f),
+                30,
+                FontStyle.Normal);
+
+            var hint = CreateUiText(panel.transform, "Все инструменты находятся на расстоянии вытянутой руки", new Vector2(0f, -112f), new Vector2(840f, 54f), 21, FontStyle.Italic);
+            hint.color = new Color(.76f, .84f, .76f);
         }
 
-        private static Material CreateMaterial(string name, Color color)
+        private static Text CreateUiText(Transform parent, string value, Vector2 position, Vector2 size, int fontSize, FontStyle style)
         {
-            var path = $"Assets/_Project/Settings/{name}.mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material != null)
-                return material;
-
-            var shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null)
-                throw new InvalidOperationException("URP Lit shader не найден.");
-            material = new Material(shader) { name = name, color = color };
-            AssetDatabase.CreateAsset(material, path);
-            return material;
+            var label = new GameObject(value, typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            label.transform.SetParent(parent, false);
+            var text = label.GetComponent<Text>();
+            text.text = value;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = fontSize;
+            text.fontStyle = style;
+            text.color = new Color(.96f, .93f, .82f);
+            var labelRect = label.GetComponent<RectTransform>();
+            labelRect.anchoredPosition = position;
+            labelRect.sizeDelta = size;
+            return text;
         }
 
         private static void RemoveUnusedDemoAssets()
