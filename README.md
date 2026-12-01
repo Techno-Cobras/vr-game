@@ -25,3 +25,7 @@ pwsh -NoProfile -File scripts/Build-Android.ps1
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 Полный цикл выращивания: [VR Scenario A](docs/manual/vr32-cultivation-scenario-a.md).
+
+## Учебный пилот для школ и кружков
+
+[Материалы проекта](docs/education/) включают бизнес-план, презентацию, финансовую модель и сценарий занятия. Для демонстрации скачайте [браузерный урок «Заказ на базилик»](docs/education/mvp/index.html) и откройте HTML-файл в браузере. Для проведения занятия используйте [карточку преподавателя](docs/education/lesson.md).
