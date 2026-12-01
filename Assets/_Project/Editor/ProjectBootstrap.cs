@@ -16,6 +16,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 using UnityEngine.XR.Management;
 using UnityEngine.XR.OpenXR;
@@ -93,7 +94,8 @@ namespace VrGame.Editor
                 return;
             }
 
-            UnityEngine.Object.Instantiate(prefab);
+            var instance = UnityEngine.Object.Instantiate(prefab);
+            SeedMouseDrag.Register(instance.GetComponent<XRInteractionSimulator>());
             foreach (var raycaster in UnityEngine.Object.FindObjectsByType<TrackedDeviceGraphicRaycaster>(
                          FindObjectsSortMode.None))
             {
