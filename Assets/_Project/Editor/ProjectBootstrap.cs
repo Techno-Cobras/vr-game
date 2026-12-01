@@ -32,6 +32,75 @@ namespace VrGame.Editor
         private const string ScenePath = "Assets/_Project/Scenes/Startup.unity";
         private const string PipelineAssetPath = "Assets/_Project/Settings/QuestURP.asset";
         private const string RendererAssetPath = "Assets/_Project/Settings/QuestRenderer.asset";
+        private const string SimulatorMenu = "VR Game/XR-симулятор в Play Mode";
+        private const string SimulatorPreference = "VrGame.Editor.UseInteractionSimulator";
+        private const string SimulatorSampleName = "XR Interaction Simulator";
+
+        [InitializeOnLoadMethod]
+        private static void RegisterSimulator()
+        {
+            EditorApplication.playModeStateChanged += AddSimulatorInPlayMode;
+        }
+
+        [MenuItem(SimulatorMenu)]
+        private static void ToggleSimulator()
+        {
+            if (EditorPrefs.GetBool(SimulatorPreference))
+            {
+                EditorPrefs.SetBool(SimulatorPreference, false);
+                return;
+            }
+
+            var sample = FindSimulatorSample();
+            if (string.IsNullOrEmpty(sample.displayName) || (!sample.isImported && !sample.Import()))
+                throw new InvalidOperationException("Не удалось импортировать XR Interaction Simulator из XRI.");
+
+            EditorPrefs.SetBool(SimulatorPreference, true);
+            Debug.Log("XR-симулятор включён. Запусти сцену Startup в Play Mode.");
+        }
+
+        [MenuItem(SimulatorMenu, true)]
+        private static bool ValidateSimulatorMenu()
+        {
+            Menu.SetChecked(SimulatorMenu, EditorPrefs.GetBool(SimulatorPreference));
+            return !EditorApplication.isPlayingOrWillChangePlaymode;
+        }
+
+        private static Sample FindSimulatorSample()
+        {
+            return Sample.FindByPackage("com.unity.xr.interaction.toolkit", "3.6.1")
+                .FirstOrDefault(candidate => candidate.displayName == SimulatorSampleName);
+        }
+
+        private static void AddSimulatorInPlayMode(PlayModeStateChange state)
+        {
+            if (state != PlayModeStateChange.EnteredPlayMode || Application.isBatchMode ||
+                !EditorPrefs.GetBool(SimulatorPreference) || SceneManager.GetActiveScene().path != ScenePath)
+                return;
+
+            var sample = FindSimulatorSample();
+            if (string.IsNullOrEmpty(sample.displayName) || !sample.isImported)
+            {
+                Debug.LogError("XR-симулятор не импортирован. Включи его заново через меню VR Game.");
+                return;
+            }
+
+            var path = "Assets/Samples/XR Interaction Toolkit/3.6.1/XR Interaction Simulator/XR Interaction Simulator.prefab";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null)
+            {
+                Debug.LogError("Prefab XR-симулятора не найден: " + path);
+                return;
+            }
+
+            UnityEngine.Object.Instantiate(prefab);
+            foreach (var raycaster in UnityEngine.Object.FindObjectsByType<TrackedDeviceGraphicRaycaster>(
+                         FindObjectsSortMode.None))
+            {
+                if (!raycaster.TryGetComponent<GraphicRaycaster>(out _))
+                    raycaster.gameObject.AddComponent<GraphicRaycaster>();
+            }
+        }
 
         [MenuItem("VR Game/Настроить проект")]
         public static void Configure()

@@ -161,7 +161,9 @@ namespace VrGame.Editor
             presenterSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             var issuedRoot = new GameObject("Выданные саженцы");
-            issuedRoot.transform.position = new Vector3(-.65f, 1.05f, 1.25f);
+            issuedRoot.transform.SetPositionAndRotation(
+                station.transform.TransformPoint(new Vector3(-.30f, .04f, .10f)),
+                station.transform.rotation);
             var issuedFertilizersRoot = new GameObject("Выданные удобрения");
             issuedFertilizersRoot.transform.position = new Vector3(-.55f, 1.05f, .65f);
             var compositionObject = new GameObject("Композиция станции саженцев");
@@ -230,6 +232,7 @@ namespace VrGame.Editor
             canvas.renderMode = RenderMode.WorldSpace;
             var canvasRect = canvasObject.GetComponent<RectTransform>();
             canvasRect.sizeDelta = new Vector2(520f, 420f);
+            canvasRect.localPosition = new Vector3(0f, .29f, -.16f);
             canvasRect.localScale = Vector3.one * .0015f;
             CreateCanvasPanel(canvasObject.transform, new Color(.055f, .09f, .085f, .97f));
 
@@ -753,7 +756,9 @@ namespace VrGame.Editor
             var lightWood = GreenhouseEnvironmentBuilder.GetMaterial("LightWood", new Color(.55f, .34f, .16f));
             var brass = GreenhouseEnvironmentBuilder.GetMaterial("Brass", new Color(.68f, .48f, .16f));
             CreateVisualPrimitive(root, "Body", PrimitiveType.Cube, new Vector3(0f, -.48f, .12f), size, wood);
-            CreateVisualPrimitive(root, "Countertop", PrimitiveType.Cube, new Vector3(0f, -.12f, .08f), new Vector3(size.x + .08f, .09f, size.z + .08f), lightWood);
+            var countertop = CreateVisualPrimitive(root, "Countertop", PrimitiveType.Cube,
+                new Vector3(0f, -.12f, .08f), new Vector3(size.x + .08f, .09f, size.z + .08f), lightWood);
+            countertop.AddComponent<BoxCollider>();
             CreateVisualPrimitive(root, "Trim", PrimitiveType.Cube, new Vector3(0f, -.48f, -.105f), new Vector3(size.x * .78f, .32f, .025f), GreenhouseEnvironmentBuilder.GetMaterial("DeepGreen", new Color(.08f, .27f, .17f)));
             CreateVisualPrimitive(root, "Ручка", PrimitiveType.Cylinder, new Vector3(0f, -.48f, -.14f), new Vector3(.025f, .09f, .025f), brass, Quaternion.Euler(0f, 0f, 90f));
         }

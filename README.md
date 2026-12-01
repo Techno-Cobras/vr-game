@@ -25,3 +25,10 @@ pwsh -NoProfile -File scripts/Build-Android.ps1
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 Полный цикл выращивания: [VR Scenario A](docs/manual/vr32-cultivation-scenario-a.md).
+
+Для игры в редакторе без шлема открой `Startup.unity` и включи
+**VR Game → XR-симулятор в Play Mode**. При первом включении Unity импортирует
+пример XR Interaction Simulator из установленного пакета XRI.
+Запусти Play Mode и щёлкни по окну Game. Управление отображается в панели
+симулятора: WASD перемещает выбранное устройство, а клавиши `[` и `]` выбирают контроллер,
+правая кнопка мыши включает управление поворотом. Симулятор работает в редакторе Unity.
