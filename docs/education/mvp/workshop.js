@@ -276,18 +276,15 @@ function panelLab() {
     r.out +
     " шт.</div>";
   if (r.choices) {
+    const prompt = checked === recipe
+      ? '<p>Этикетка проверена. Формула — <b>' + r.choices[r.correct] + '</b>.</p>'
+      : '<p>' + r.question + ' Выберите формулу.</p><div class="actions">' +
+        r.choices.map((formula, i) => action("answer:" + i, formula)).join("") +
+        "</div>";
     html +=
       "<h3>Карточка · " +
       r.subject +
-      "</h3><p>" +
-      r.question +
-      ' Выберите формулу.</p><div class="actions">' +
-      r.choices
-        .map((f, i) =>
-          action("answer:" + i, f, checked === recipe && r.correct === i),
-        )
-        .join("") +
-      "</div>";
+      "</h3>" + prompt;
   }
   return (
     html +
@@ -594,11 +591,12 @@ function run(command) {
       s.stock[id]++;
       return note("Из учебного шкафа получен " + names[id].toLowerCase() + ".");
     case "answer":
+      if (checked === recipe || !r.choices || !Object.hasOwn(r.choices, id)) return;
       s.answers++;
       if (Number(id) !== r.correct) {
-        checked = null;
         return reject(
-          "Формула не совпала. Проверьте символы элементов и количество атомов.",
+          "Карточка «" + r.subject + "». Выбрана формула " + r.choices[id] +
+          ". Формула не совпала. Проверьте символы элементов и количество атомов.",
         );
       }
       checked = recipe;
