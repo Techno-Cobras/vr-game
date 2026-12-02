@@ -9,8 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4806541586822040239}
-  - component: {fileID: 3527258623126193022}
-  - component: {fileID: 7974426002159881146}
+  - component: {fileID: 8023379884526675625}
+  - component: {fileID: 8424011005995735681}
   m_Layer: 0
   m_Name: MintYoung
   m_TagString: Untagged
@@ -28,20 +28,20 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.077999994, y: 0.19500001, z: 0.077999994}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &3527258623126193022
+--- !u!33 &8023379884526675625
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7009633939804954998}
-  m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
---- !u!23 &7974426002159881146
+  m_Mesh: {fileID: 4300000, guid: a548df3a525a92647bc5bf4215736627, type: 2}
+--- !u!23 &8424011005995735681
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -66,7 +66,9 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
+  - {fileID: 2100000, guid: 755c0a7d7074c0a4bb71e1a7e6f50b03, type: 2}
   - {fileID: 2100000, guid: 667d3f99c82c2f2478ccc1aff86aa222, type: 2}
+  - {fileID: 2100000, guid: 4d72b4302342b2041803319a92f3c361, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -75,7 +77,7 @@ MeshRenderer:
   m_LightProbeVolumeOverride: {fileID: 0}
   m_ScaleInLightmap: 1
   m_ReceiveGI: 1
-  m_PreserveUVs: 1
+  m_PreserveUVs: 0
   m_IgnoreNormalsForChartDetection: 0
   m_ImportantGI: 0
   m_StitchLightmapSeams: 1

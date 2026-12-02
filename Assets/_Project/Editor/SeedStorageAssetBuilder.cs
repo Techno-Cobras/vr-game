@@ -46,12 +46,12 @@ namespace VrGame.Editor
             var cheapFertilizerPrefab = CreateFertilizerPrefab("Обычное удобрение", PrefabRoot + "/CheapFertilizer.prefab", new Color(.65f, .48f, .22f));
             var mediumFertilizerPrefab = CreateFertilizerPrefab("Улучшенное удобрение", PrefabRoot + "/MediumFertilizer.prefab", new Color(.3f, .55f, .9f));
             var expensiveFertilizerPrefab = CreateFertilizerPrefab("Премиальное удобрение", PrefabRoot + "/ExpensiveFertilizer.prefab", new Color(.8f, .55f, .12f));
-            var basilSproutPrefab = CreatePlantPrefab("Росток базилика", PrefabRoot + "/BasilSprout.prefab", new Color(.35f, .8f, .25f), .35f);
-            var basilYoungPrefab = CreatePlantPrefab("Молодой базилик", PrefabRoot + "/BasilYoung.prefab", new Color(.22f, .72f, .2f), .65f);
-            var basilPlantPrefab = CreatePlantPrefab("Базилик", PrefabRoot + "/BasilPlant.prefab", new Color(.15f, .65f, .2f), 1f);
-            var mintSproutPrefab = CreatePlantPrefab("Росток мяты", PrefabRoot + "/MintSprout.prefab", new Color(.35f, .85f, .65f), .35f);
-            var mintYoungPrefab = CreatePlantPrefab("Молодая мята", PrefabRoot + "/MintYoung.prefab", new Color(.25f, .78f, .6f), .65f);
-            var mintPlantPrefab = CreatePlantPrefab("Мята", PrefabRoot + "/MintPlant.prefab", new Color(.2f, .7f, .55f), 1f);
+            var basilSproutPrefab = CreatePlantPrefab("Росток базилика", PrefabRoot + "/BasilSprout.prefab", new Color(.37f, .62f, .19f), false, .35f);
+            var basilYoungPrefab = CreatePlantPrefab("Молодой базилик", PrefabRoot + "/BasilYoung.prefab", new Color(.26f, .56f, .17f), false, .65f);
+            var basilPlantPrefab = CreatePlantPrefab("Базилик", PrefabRoot + "/BasilPlant.prefab", new Color(.24f, .49f, .15f), false, 1f);
+            var mintSproutPrefab = CreatePlantPrefab("Росток мяты", PrefabRoot + "/MintSprout.prefab", new Color(.37f, .69f, .47f), true, .35f);
+            var mintYoungPrefab = CreatePlantPrefab("Молодая мята", PrefabRoot + "/MintYoung.prefab", new Color(.29f, .59f, .40f), true, .65f);
+            var mintPlantPrefab = CreatePlantPrefab("Мята", PrefabRoot + "/MintPlant.prefab", new Color(.24f, .54f, .37f), true, 1f);
 
             var basilSeedRepresentation = CreateItemRepresentation("representation.seed.basil", basilSeedPrefab, DataRoot + "/BasilSeedRepresentation.asset");
             var mintSeedRepresentation = CreateItemRepresentation("representation.seed.mint", mintSeedPrefab, DataRoot + "/MintSeedRepresentation.asset");
@@ -161,7 +161,9 @@ namespace VrGame.Editor
             presenterSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             var issuedRoot = new GameObject("Выданные саженцы");
-            issuedRoot.transform.position = new Vector3(-.65f, 1.05f, 1.25f);
+            issuedRoot.transform.SetPositionAndRotation(
+                station.transform.TransformPoint(new Vector3(-.30f, .04f, .10f)),
+                station.transform.rotation);
             var issuedFertilizersRoot = new GameObject("Выданные удобрения");
             issuedFertilizersRoot.transform.position = new Vector3(-.55f, 1.05f, .65f);
             var compositionObject = new GameObject("Композиция станции саженцев");
@@ -218,6 +220,7 @@ namespace VrGame.Editor
             var root = new GameObject("Станция саженцев");
             root.AddComponent<SeedBatchMaterializer>();
             var controller = root.AddComponent<SeedStorageStationController>();
+            CreateCabinetVisual(root.transform, new Vector3(.72f, .68f, .42f));
             var canvasObject = new GameObject(
                 "Экран",
                 typeof(RectTransform),
@@ -229,7 +232,9 @@ namespace VrGame.Editor
             canvas.renderMode = RenderMode.WorldSpace;
             var canvasRect = canvasObject.GetComponent<RectTransform>();
             canvasRect.sizeDelta = new Vector2(520f, 420f);
+            canvasRect.localPosition = new Vector3(0f, .29f, -.16f);
             canvasRect.localScale = Vector3.one * .0015f;
+            CreateCanvasPanel(canvasObject.transform, new Color(.055f, .09f, .085f, .97f));
 
             var stock = CreateText(canvasObject.transform, "Остатки", new Vector2(0f, 95f), new Vector2(480f, 150f), 26);
             var selection = CreateText(canvasObject.transform, "Выбор", new Vector2(0f, 5f), new Vector2(480f, 75f), 24);
@@ -274,7 +279,8 @@ namespace VrGame.Editor
             table.transform.localScale = new Vector3(.85f, .08f, .55f);
             table.GetComponent<Renderer>().sharedMaterial = CreateMaterial(
                 PrefabRoot + "/CraftingTable.mat",
-                new Color(.23f, .14f, .08f));
+                new Color(.42f, .23f, .10f));
+            AddTableLegs(root.transform);
 
             var canvasObject = new GameObject(
                 "Экран Crafting Table",
@@ -290,6 +296,7 @@ namespace VrGame.Editor
             var canvasRect = canvasObject.GetComponent<RectTransform>();
             canvasRect.sizeDelta = new Vector2(720f, 500f);
             canvasRect.localScale = Vector3.one * .00125f;
+            CreateCanvasPanel(canvasObject.transform, new Color(.06f, .085f, .08f, .98f));
 
             var recipes = CreateText(
                 canvasObject.transform,
@@ -359,7 +366,8 @@ namespace VrGame.Editor
             board.transform.localScale = new Vector3(.95f, .72f, .08f);
             board.GetComponent<Renderer>().sharedMaterial = CreateMaterial(
                 PrefabRoot + "/OrderBoard.mat",
-                new Color(.12f, .18f, .24f));
+                new Color(.08f, .14f, .12f));
+            AddBoardFrame(root.transform);
 
             var canvasObject = new GameObject(
                 "Экран Order Board",
@@ -374,6 +382,7 @@ namespace VrGame.Editor
             var canvasRect = canvasObject.GetComponent<RectTransform>();
             canvasRect.sizeDelta = new Vector2(760f, 560f);
             canvasRect.localScale = Vector3.one * .0012f;
+            CreateCanvasPanel(canvasObject.transform, new Color(.055f, .085f, .075f, .98f));
 
             var orders = CreateText(
                 canvasObject.transform,
@@ -439,7 +448,9 @@ namespace VrGame.Editor
             platform.transform.localScale = new Vector3(.55f, .06f, .55f);
             platform.GetComponent<Renderer>().sharedMaterial = CreateMaterial(
                 PrefabRoot + "/OrderDeliveryPoint.mat",
-                new Color(.16f, .52f, .72f));
+                new Color(.68f, .48f, .16f));
+            CreateVisualPrimitive(root.transform, "Кольцо доставки", PrimitiveType.Cylinder, new Vector3(0f, .09f, 0f), new Vector3(.42f, .025f, .42f), GreenhouseEnvironmentBuilder.GetMaterial("Cream", new Color(.83f, .76f, .58f)));
+            CreateVisualPrimitive(root.transform, "Центр доставки", PrimitiveType.Cylinder, new Vector3(0f, .125f, 0f), new Vector3(.28f, .02f, .28f), GreenhouseEnvironmentBuilder.GetMaterial("DeepGreen", new Color(.08f, .27f, .17f)));
             var interactable = platform.AddComponent<XRSimpleInteractable>();
             var controller = platform.AddComponent<OrderDeliveryInteractionController>();
             var controllerSerialized = new SerializedObject(controller);
@@ -468,7 +479,15 @@ namespace VrGame.Editor
             soil.name = "Почва";
             soil.transform.SetParent(root.transform, false);
             soil.transform.localScale = new Vector3(.35f, .08f, .35f);
+            soil.GetComponent<Renderer>().sharedMaterial = GreenhouseEnvironmentBuilder.GetMaterial("Soil", new Color(.12f, .065f, .035f));
             UnityEngine.Object.DestroyImmediate(soil.GetComponent<Collider>());
+            CreateVisualPrimitive(
+                root.transform,
+                "Терракотовый горшок",
+                PrimitiveType.Cylinder,
+                new Vector3(0f, -.055f, 0f),
+                new Vector3(.43f, .12f, .43f),
+                GreenhouseEnvironmentBuilder.GetMaterial("Terracotta", new Color(.57f, .23f, .12f)));
             var collider = root.AddComponent<CapsuleCollider>();
             collider.isTrigger = true;
             collider.radius = .175f;
@@ -550,13 +569,18 @@ namespace VrGame.Editor
             rigidbody.mass = .65f;
             var grab = root.AddComponent<XRGrabInteractable>();
 
-            var body = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            body.name = "Корпус";
+            var body = new GameObject("Корпус");
             body.transform.SetParent(root.transform, false);
-            body.transform.localScale = new Vector3(.14f, .16f, .14f);
-            body.GetComponent<Renderer>().sharedMaterial = CreateMaterial(
-                PrefabRoot + "/WateringCan.mat",
-                new Color(.16f, .48f, .78f));
+            body.AddComponent<BoxCollider>().size = new Vector3(.205f, .28f, .19f);
+            var enamel = CreateMaterial(PrefabRoot + "/WateringCan.mat", new Color(.12f, .41f, .36f));
+            enamel.SetFloat("_Smoothness", .56f);
+            EditorUtility.SetDirty(enamel);
+            GreenhousePropMeshes.Attach(body, GreenhousePropMeshes.BuildWateringBody(), enamel);
+            var fittings = new GameObject("Рукоять и носик");
+            fittings.transform.SetParent(root.transform, false);
+            var brass = GreenhouseEnvironmentBuilder.GetMaterial("Brass", new Color(.68f, .48f, .16f));
+            var openings = GreenhouseEnvironmentBuilder.GetMaterial("WateringRoseOpenings", new Color(.075f, .060f, .032f));
+            GreenhousePropMeshes.Attach(fittings, GreenhousePropMeshes.BuildWateringFittings(), enamel, brass, openings);
 
             var outletObject = new GameObject("Носик — выход воды");
             outletObject.transform.SetParent(root.transform, false);
@@ -629,7 +653,7 @@ namespace VrGame.Editor
             var root = GameObject.CreatePrimitive(PrimitiveType.Cube);
             root.name = "Ящик удобрений";
             root.transform.localScale = new Vector3(.65f, .45f, .35f);
-            root.GetComponent<Renderer>().sharedMaterial = CreateMaterial(PrefabRoot + "/FertilizerContainer.mat", new Color(.26f, .18f, .1f));
+            root.GetComponent<Renderer>().sharedMaterial = CreateMaterial(PrefabRoot + "/FertilizerContainer.mat", new Color(.39f, .22f, .09f));
             root.AddComponent<FertilizerItemMaterializer>();
             var controller = root.AddComponent<FertilizerContainerController>();
             var canvasObject = new GameObject("Экран удобрений", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(TrackedDeviceGraphicRaycaster));
@@ -641,6 +665,7 @@ namespace VrGame.Editor
             var canvasRect = canvasObject.GetComponent<RectTransform>();
             canvasRect.sizeDelta = new Vector2(520f, 300f);
             canvasRect.localScale = Vector3.one * .0015f;
+            CreateCanvasPanel(canvasObject.transform, new Color(.055f, .09f, .085f, .97f));
             var stock = CreateText(canvasObject.transform, "Остатки удобрений", new Vector2(0f, 55f), new Vector2(480f, 150f), 24);
             var status = CreateText(canvasObject.transform, "Статус", new Vector2(0f, -45f), new Vector2(480f, 55f), 21);
             var view = canvasObject.AddComponent<FertilizerContainerTextView>();
@@ -662,13 +687,18 @@ namespace VrGame.Editor
 
         private static GameObject CreateFertilizerPrefab(string name, string path, Color color)
         {
-            var root = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            var root = new GameObject(name);
             root.name = name;
-            root.transform.localScale = new Vector3(.09f, .07f, .09f);
-            root.GetComponent<Renderer>().sharedMaterial = CreateMaterial(path.Replace(".prefab", ".mat"), color);
+            var collider = root.AddComponent<CapsuleCollider>();
+            collider.center = new Vector3(0f, .1f, 0f);
+            collider.radius = .075f;
+            collider.height = .22f;
             root.AddComponent<Rigidbody>();
             root.AddComponent<XRGrabInteractable>();
             root.AddComponent<FertilizerItemInstance>();
+            CreateVisualPrimitive(root.transform, "Банка", PrimitiveType.Cylinder, new Vector3(0f, .085f, 0f), new Vector3(.075f, .085f, .075f), CreateMaterial(path.Replace(".prefab", ".mat"), color));
+            CreateVisualPrimitive(root.transform, "Крышка", PrimitiveType.Cylinder, new Vector3(0f, .185f, 0f), new Vector3(.082f, .025f, .082f), GreenhouseEnvironmentBuilder.GetMaterial("Brass", new Color(.68f, .48f, .16f)));
+            CreateVisualPrimitive(root.transform, "Этикетка", PrimitiveType.Cube, new Vector3(0f, .095f, -.074f), new Vector3(.09f, .065f, .008f), GreenhouseEnvironmentBuilder.GetMaterial("Cream", new Color(.83f, .76f, .58f)));
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             UnityEngine.Object.DestroyImmediate(root);
             return prefab;
@@ -676,27 +706,103 @@ namespace VrGame.Editor
 
         private static GameObject CreateItemPrefab(string name, string path, Color color)
         {
-            var root = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            var root = new GameObject(name);
             root.name = name;
-            root.transform.localScale = Vector3.one * .12f;
-            root.GetComponent<Renderer>().sharedMaterial = CreateMaterial(path.Replace(".prefab", ".mat"), color);
+            var collider = root.AddComponent<BoxCollider>();
+            collider.center = new Vector3(0f, .1f, 0f);
+            collider.size = new Vector3(.16f, .2f, .06f);
             root.AddComponent<Rigidbody>();
             root.AddComponent<XRGrabInteractable>();
+            CreateVisualPrimitive(root.transform, "Пакет семян", PrimitiveType.Cube, new Vector3(0f, .1f, 0f), new Vector3(.16f, .2f, .055f), CreateMaterial(path.Replace(".prefab", ".mat"), color), Quaternion.Euler(0f, 0f, -4f));
+            CreateVisualPrimitive(root.transform, "Кремовая этикетка", PrimitiveType.Cube, new Vector3(0f, .1f, -.032f), new Vector3(.105f, .09f, .008f), GreenhouseEnvironmentBuilder.GetMaterial("Cream", new Color(.83f, .76f, .58f)));
+            CreateVisualPrimitive(root.transform, "Значок листа", PrimitiveType.Sphere, new Vector3(0f, .105f, -.043f), new Vector3(.032f, .055f, .008f), GreenhouseEnvironmentBuilder.GetMaterial("DeepGreen", new Color(.08f, .27f, .17f)), Quaternion.Euler(0f, 0f, -30f));
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             UnityEngine.Object.DestroyImmediate(root);
             return prefab;
         }
 
-        private static GameObject CreatePlantPrefab(string name, string path, Color color, float scale)
+        private static GameObject CreatePlantPrefab(string name, string path, Color color, bool mint, float maturity)
         {
-            var root = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            root.name = name;
-            root.transform.localScale = new Vector3(.12f, .3f, .12f) * scale;
-            root.GetComponent<Renderer>().sharedMaterial = CreateMaterial(path.Replace(".prefab", ".mat"), color);
-            UnityEngine.Object.DestroyImmediate(root.GetComponent<Collider>());
+            var root = new GameObject(name);
+            var leafMaterial = CreateMaterial(path.Replace(".prefab", ".mat"), color);
+            var stem = GreenhouseEnvironmentBuilder.GetMaterial(
+                mint ? "MintStem" : "Stem", mint ? new Color(.22f, .39f, .25f) : new Color(.37f, .48f, .16f));
+            var variation = GreenhouseEnvironmentBuilder.GetMaterial(
+                mint ? "MintLeafVariation" : "BasilLeafVariation",
+                mint ? new Color(.34f, .60f, .37f) : new Color(.32f, .54f, .162f));
+            var assetName = System.IO.Path.GetFileNameWithoutExtension(path);
+            GreenhousePropMeshes.Attach(root, GreenhousePropMeshes.BuildHerb(assetName, mint, maturity),
+                stem, leafMaterial, variation);
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             UnityEngine.Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        private static void CreateCabinetVisual(Transform root, Vector3 size)
+        {
+            var wood = GreenhouseEnvironmentBuilder.GetMaterial("Wood", new Color(.30f, .17f, .09f));
+            var lightWood = GreenhouseEnvironmentBuilder.GetMaterial("LightWood", new Color(.55f, .34f, .16f));
+            var brass = GreenhouseEnvironmentBuilder.GetMaterial("Brass", new Color(.68f, .48f, .16f));
+            CreateVisualPrimitive(root, "Body", PrimitiveType.Cube, new Vector3(0f, -.48f, .12f), size, wood);
+            var countertop = CreateVisualPrimitive(root, "Countertop", PrimitiveType.Cube,
+                new Vector3(0f, -.12f, .08f), new Vector3(size.x + .08f, .09f, size.z + .08f), lightWood);
+            countertop.AddComponent<BoxCollider>();
+            CreateVisualPrimitive(root, "Trim", PrimitiveType.Cube, new Vector3(0f, -.48f, -.105f), new Vector3(size.x * .78f, .32f, .025f), GreenhouseEnvironmentBuilder.GetMaterial("DeepGreen", new Color(.08f, .27f, .17f)));
+            CreateVisualPrimitive(root, "Ручка", PrimitiveType.Cylinder, new Vector3(0f, -.48f, -.14f), new Vector3(.025f, .09f, .025f), brass, Quaternion.Euler(0f, 0f, 90f));
+        }
+
+        private static void AddTableLegs(Transform root)
+        {
+            var wood = GreenhouseEnvironmentBuilder.GetMaterial("Wood", new Color(.30f, .17f, .09f));
+            var brass = GreenhouseEnvironmentBuilder.GetMaterial("Brass", new Color(.68f, .48f, .16f));
+            foreach (var x in new[] { -.34f, .34f })
+            foreach (var z in new[] { -.2f, .2f })
+                CreateVisualPrimitive(root, $"Ножка {x:0.00} {z:0.00}", PrimitiveType.Cube, new Vector3(x, -.65f, z), new Vector3(.08f, .82f, .08f), wood);
+            CreateVisualPrimitive(root, "Латунная кромка", PrimitiveType.Cube, new Vector3(0f, -.16f, -.285f), new Vector3(.88f, .035f, .025f), brass);
+        }
+
+        private static void AddBoardFrame(Transform root)
+        {
+            var wood = GreenhouseEnvironmentBuilder.GetMaterial("LightWood", new Color(.55f, .34f, .16f));
+            CreateVisualPrimitive(root, "Рамка верх", PrimitiveType.Cube, new Vector3(0f, .39f, -.01f), new Vector3(1.05f, .07f, .07f), wood);
+            CreateVisualPrimitive(root, "Рамка низ", PrimitiveType.Cube, new Vector3(0f, -.39f, -.01f), new Vector3(1.05f, .07f, .07f), wood);
+            CreateVisualPrimitive(root, "Рамка слева", PrimitiveType.Cube, new Vector3(-.51f, 0f, -.01f), new Vector3(.07f, .84f, .07f), wood);
+            CreateVisualPrimitive(root, "Рамка справа", PrimitiveType.Cube, new Vector3(.51f, 0f, -.01f), new Vector3(.07f, .84f, .07f), wood);
+        }
+
+        private static void CreateCanvasPanel(Transform parent, Color color)
+        {
+            var panel = new GameObject("Фон панели", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            panel.transform.SetParent(parent, false);
+            panel.transform.SetAsFirstSibling();
+            var rect = panel.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(-14f, -14f);
+            rect.offsetMax = new Vector2(14f, 14f);
+            var image = panel.GetComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+        }
+
+        private static GameObject CreateVisualPrimitive(
+            Transform parent,
+            string name,
+            PrimitiveType type,
+            Vector3 position,
+            Vector3 scale,
+            Material material,
+            Quaternion? rotation = null)
+        {
+            var visual = GameObject.CreatePrimitive(type);
+            visual.name = name;
+            visual.transform.SetParent(parent, false);
+            visual.transform.localPosition = position;
+            visual.transform.localRotation = rotation ?? Quaternion.identity;
+            visual.transform.localScale = scale;
+            visual.GetComponent<Renderer>().sharedMaterial = material;
+            UnityEngine.Object.DestroyImmediate(visual.GetComponent<Collider>());
+            return visual;
         }
 
         private static Material CreateMaterial(string path, Color color)
