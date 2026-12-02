@@ -35,8 +35,8 @@ namespace VrGame.Tests.PlayMode.OrdersBoard
             Assert.That(composition.OrderBoardController, Is.SameAs(boards[0]));
             Assert.That(composition.DeliveryIndicatorSource, Is.SameAs(deliverySources[0]));
             Assert.That(composition.Orders, Is.Not.Null);
-            Assert.That(composition.OrderTemplates.Definitions, Has.Count.EqualTo(2));
-            Assert.That(composition.Orders.GetSnapshot().Orders, Has.Count.EqualTo(2));
+            Assert.That(composition.OrderTemplates.Definitions, Has.Count.EqualTo(5));
+            Assert.That(composition.Orders.GetSnapshot().Orders, Has.Count.EqualTo(5));
             Assert.That(composition.Orders.GetSnapshot().Orders.All(value => value.State == OrderState.Available), Is.True);
 
             var canvas = boards[0].GetComponentInChildren<Canvas>(true);

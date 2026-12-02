@@ -78,13 +78,16 @@ namespace VrGame.Editor
                 "Assets/_Project/Orders/Data/OrderTemplateCatalog.asset");
             var shopCatalog = LoadRequiredAsset<ShopCatalogAsset>(
                 "Assets/_Project/Shop/Samples/ShopCatalog.asset");
+            var lab = EducationalLabAssets.Build(mintHarvest, recipeCatalog, orderTemplateCatalog, shopCatalog);
             var itemCatalog = CreateAsset<ItemCatalogAsset>(DataRoot + "/SeedStorageItemCatalog.asset");
-            SetObjectArray(itemCatalog, "definitions", new UnityEngine.Object[]
+            var items = new System.Collections.Generic.List<UnityEngine.Object>
             {
                 basilSeed, mintSeed, basilHarvest, mintHarvest,
                 cheapFertilizer, mediumFertilizer, expensiveFertilizer,
                 basilMedicine, herbalMedicine
-            });
+            };
+            items.AddRange(lab.Items);
+            SetObjectArray(itemCatalog, "definitions", items.ToArray());
             var cheapFertilizerDefinition = CreateFertilizer(FertilizerGrade.Cheap, cheapFertilizer, 1.25f, DataRoot + "/CheapFertilizerDefinition.asset");
             var mediumFertilizerDefinition = CreateFertilizer(FertilizerGrade.Medium, mediumFertilizer, 1.5f, DataRoot + "/MediumFertilizerDefinition.asset");
             var expensiveFertilizerDefinition = CreateFertilizer(FertilizerGrade.Expensive, expensiveFertilizer, 2f, DataRoot + "/ExpensiveFertilizerDefinition.asset");
@@ -172,7 +175,11 @@ namespace VrGame.Editor
             if (shopTabletAnchor == null)
                 throw new InvalidOperationException("Якорь планшета на левом контроллере XR Origin не найден.");
             var serialized = new SerializedObject(composition);
-            serialized.FindProperty("shopCatalog").objectReferenceValue = shopCatalog;
+            serialized.FindProperty("shopCatalog").objectReferenceValue = lab.Shop;
+            var kits = serialized.FindProperty("educationalStarterKits");
+            kits.arraySize = lab.StarterKits.Length;
+            for (var index = 0; index < lab.StarterKits.Length; index++)
+                kits.GetArrayElementAtIndex(index).objectReferenceValue = lab.StarterKits[index];
             serialized.FindProperty("shopTabletAnchor").objectReferenceValue = shopTabletAnchor;
             serialized.FindProperty("startingBalance").intValue = 100;
             serialized.FindProperty("itemCatalog").objectReferenceValue = itemCatalog;
@@ -195,10 +202,10 @@ namespace VrGame.Editor
             serialized.FindProperty("fertilizerReceiver").objectReferenceValue = slot.GetComponentInChildren<FertilizerApplicationReceiver>(true);
             serialized.FindProperty("harvestInteractable").objectReferenceValue = slot.GetComponentInChildren<XRSimpleInteractable>(true);
             serialized.FindProperty("harvestController").objectReferenceValue = slot.GetComponentInChildren<HarvestInteractionController>(true);
-            serialized.FindProperty("recipeCatalog").objectReferenceValue = recipeCatalog;
+            serialized.FindProperty("recipeCatalog").objectReferenceValue = lab.Recipes;
             serialized.FindProperty("craftingController").objectReferenceValue = craftingTable.GetComponent<CraftingTableController>();
             serialized.FindProperty("craftingView").objectReferenceValue = craftingTable.GetComponentInChildren<CraftingTableTextView>(true);
-            serialized.FindProperty("orderTemplateCatalog").objectReferenceValue = orderTemplateCatalog;
+            serialized.FindProperty("orderTemplateCatalog").objectReferenceValue = lab.Orders;
             serialized.FindProperty("orderBoardController").objectReferenceValue = orderBoard.GetComponent<OrderBoardController>();
             serialized.FindProperty("orderBoardView").objectReferenceValue = orderBoard.GetComponentInChildren<OrderBoardTextView>(true);
             serialized.FindProperty("deliveryIndicatorSource").objectReferenceValue =
@@ -213,6 +220,9 @@ namespace VrGame.Editor
             SetFertilizerStock(fertilizerStock.GetArrayElementAtIndex(1), FertilizerGrade.Medium, 5);
             SetFertilizerStock(fertilizerStock.GetArrayElementAtIndex(2), FertilizerGrade.Expensive, 5);
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            var refill = craftingTable.transform.Find("Экран Crafting Table/Пополнить комплекты").GetComponent<Button>();
+            UnityEventTools.AddPersistentListener(refill.onClick, composition.RefillEducationalKits);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(refill);
         }
 
         private static GameObject CreateStationPrefab()
@@ -301,9 +311,9 @@ namespace VrGame.Editor
             var recipes = CreateText(
                 canvasObject.transform,
                 "Список рецептов",
-                new Vector2(-190f, 90f),
-                new Vector2(300f, 250f),
-                25);
+                new Vector2(-176f, 155f),
+                new Vector2(328f, 142f),
+                21);
             recipes.alignment = TextAnchor.UpperLeft;
             var selection = CreateText(
                 canvasObject.transform,
@@ -321,9 +331,14 @@ namespace VrGame.Editor
             var status = CreateText(
                 canvasObject.transform,
                 "Результат",
-                new Vector2(0f, -142f),
-                new Vector2(650f, 60f),
+                new Vector2(169f, -148f),
+                new Vector2(345f, 56f),
                 23);
+            var laboratory = CreateText(canvasObject.transform, "Карточка вещества",
+                new Vector2(-176f, 0f), new Vector2(328f, 144f), 21);
+            laboratory.alignment = TextAnchor.UpperLeft;
+            laboratory.color = new Color(.71f, .98f, .93f);
+            laboratory.raycastTarget = false;
 
             var previous = CreateButton(canvasObject.transform, "Предыдущий рецепт", "◀", -220f);
             var next = CreateButton(canvasObject.transform, "Следующий рецепт", "▶", -105f);
@@ -331,6 +346,14 @@ namespace VrGame.Editor
             SetButtonLayout(previous, new Vector2(-220f, -210f), new Vector2(95f, 62f));
             SetButtonLayout(next, new Vector2(-105f, -210f), new Vector2(95f, 62f));
             SetButtonLayout(craft, new Vector2(145f, -210f), new Vector2(230f, 62f));
+            var firstFormula = CreateButton(canvasObject.transform, "Первая формула", "", -254f);
+            var secondFormula = CreateButton(canvasObject.transform, "Вторая формула", "", -95f);
+            var refill = CreateButton(canvasObject.transform, "Пополнить комплекты", "ПОПОЛНИТЬ КОМПЛЕКТЫ", -176f);
+            SetButtonLayout(firstFormula, new Vector2(-254f, -95f), new Vector2(145f, 42f));
+            SetButtonLayout(secondFormula, new Vector2(-95f, -95f), new Vector2(145f, 42f));
+            SetButtonLayout(refill, new Vector2(-176f, -148f), new Vector2(300f, 45f));
+            firstFormula.gameObject.SetActive(false);
+            secondFormula.gameObject.SetActive(false);
 
             var view = canvasObject.AddComponent<CraftingTableTextView>();
             var viewSerialized = new SerializedObject(view);
@@ -339,6 +362,10 @@ namespace VrGame.Editor
             viewSerialized.FindProperty("requirementsText").objectReferenceValue = requirements;
             viewSerialized.FindProperty("statusText").objectReferenceValue = status;
             viewSerialized.FindProperty("confirmButton").objectReferenceValue = craft;
+            viewSerialized.FindProperty("laboratoryText").objectReferenceValue = laboratory;
+            viewSerialized.FindProperty("firstFormula").objectReferenceValue = firstFormula;
+            viewSerialized.FindProperty("secondFormula").objectReferenceValue = secondFormula;
+            viewSerialized.FindProperty("controller").objectReferenceValue = controller;
             viewSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             var controllerSerialized = new SerializedObject(controller);
@@ -347,6 +374,8 @@ namespace VrGame.Editor
             UnityEventTools.AddPersistentListener(previous.onClick, controller.SelectPreviousRecipe);
             UnityEventTools.AddPersistentListener(next.onClick, controller.SelectNextRecipe);
             UnityEventTools.AddPersistentListener(craft.onClick, controller.RequestCraftSelected);
+            UnityEventTools.AddPersistentListener(firstFormula.onClick, controller.SelectFirstFormula);
+            UnityEventTools.AddPersistentListener(secondFormula.onClick, controller.SelectSecondFormula);
 
             var path = PrefabRoot + "/CraftingTable.prefab";
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -595,6 +624,7 @@ namespace VrGame.Editor
             particlesObject.transform.SetParent(outletObject.transform, false);
             particlesObject.transform.localPosition = new Vector3(0f, .11f, 0f);
             var particles = particlesObject.AddComponent<ParticleSystem>();
+            particles.GetComponent<ParticleSystemRenderer>().sharedMaterial = GetFeedbackParticleMaterial();
             var main = particles.main;
             main.playOnAwake = false;
             main.loop = false;
@@ -633,6 +663,7 @@ namespace VrGame.Editor
             var particlesObject = new GameObject(name);
             particlesObject.transform.SetParent(parent, false);
             var particles = particlesObject.AddComponent<ParticleSystem>();
+            particles.GetComponent<ParticleSystemRenderer>().sharedMaterial = GetFeedbackParticleMaterial();
             var main = particles.main;
             main.playOnAwake = false;
             main.loop = false;
@@ -815,6 +846,21 @@ namespace VrGame.Editor
             }
             material.color = color;
             EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        private static Material GetFeedbackParticleMaterial()
+        {
+            const string path = PrefabRoot + "/InteractionParticles.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null)
+                return material;
+
+            var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (shader == null)
+                throw new InvalidOperationException("URP Particles Unlit shader не найден.");
+            material = new Material(shader);
+            AssetDatabase.CreateAsset(material, path);
             return material;
         }
 

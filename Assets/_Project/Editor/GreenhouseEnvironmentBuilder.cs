@@ -27,7 +27,6 @@ namespace VrGame.Editor
             var rail = GetMaterial("GreenhouseRailWood", new Color(.49f, .33f, .20f));
             var plaster = GetMaterial("GreenhousePlaster", new Color(.77f, .72f, .55f));
             var slate = GetMaterial("Slate", new Color(.075f, .11f, .12f));
-            var terracotta = GetMaterial("Terracotta", new Color(.57f, .23f, .12f));
             var sage = GetMaterial("Sage", new Color(.31f, .47f, .30f));
             var deepGreen = GetMaterial("DeepGreen", new Color(.08f, .27f, .17f));
             var brass = GetMaterial("Brass", new Color(.68f, .48f, .16f));
@@ -38,12 +37,13 @@ namespace VrGame.Editor
 
             CreateLight(environment.transform);
             CreateRoom(environment.transform, frame, rail, plaster);
-            CreateZones(environment.transform, sage, terracotta, brass, slate);
+            CreateZones(environment.transform, sage, brass, slate);
             var foliage = CreateBotanicalMesh();
             var pot = CreatePotMesh();
             CreatePlantNursery(environment.transform, rail, frame, soil, clay, foliageDark, foliageLight, foliage, pot);
             CreateGarden(environment.transform, foliage, foliageDark, foliageLight, soil);
             CreateFixtures(environment.transform, frame, rail, brass);
+            LaboratoryEnvironmentBuilder.Build(environment.transform);
             CreateTrainingBottle(environment.transform, deepGreen, brass);
         }
 
@@ -206,10 +206,11 @@ namespace VrGame.Editor
             }
         }
 
-        private static void CreateZones(Transform parent, Material sage, Material terracotta, Material brass, Material slate)
+        private static void CreateZones(Transform parent, Material sage, Material brass, Material slate)
         {
             CreateZone(parent, "Зона выращивания", "ВЫРАЩИВАНИЕ", new Vector3(-1.45f, .008f, .75f), new Vector3(1.92f, .01f, 2.88f), sage, new Vector3(-2.01f, 2.12f, 3.42f), slate);
-            CreateZone(parent, "Зона изготовления", "МАСТЕРСКАЯ", new Vector3(1.45f, .008f, .20f), new Vector3(1.92f, .01f, 2.65f), terracotta, new Vector3(2.01f, 2.12f, 3.42f), slate);
+            var laboratory = GetMaterial("LaboratoryAccent", new Color(.21f, .64f, .65f));
+            CreateZone(parent, "Зона изготовления", "ЛАБОРАТОРИЯ", new Vector3(1.45f, .008f, .20f), new Vector3(1.92f, .01f, 2.65f), laboratory, new Vector3(2.01f, 2.12f, 3.42f), slate);
             CreateZone(parent, "Зона доставки", "ДОСТАВКА", new Vector3(0f, .008f, 2.62f), new Vector3(1.1f, .01f, .74f), brass, new Vector3(0f, 1.15f, 3.42f), slate);
         }
 
@@ -480,7 +481,7 @@ namespace VrGame.Editor
             return SaveMesh("NurseryPot", mesh);
         }
 
-        private static Mesh SaveMesh(string name, Mesh mesh)
+        internal static Mesh SaveMesh(string name, Mesh mesh)
         {
             EnsureFolder(MeshRoot);
             mesh.name = name;
@@ -497,7 +498,7 @@ namespace VrGame.Editor
             return existing;
         }
 
-        private static void MeshObject(Transform parent, string name, Mesh mesh, Material material,
+        internal static void MeshObject(Transform parent, string name, Mesh mesh, Material material,
             Vector3 position, Vector3 scale, float yaw = 0f)
         {
             var item = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));

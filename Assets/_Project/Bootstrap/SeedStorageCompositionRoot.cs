@@ -127,6 +127,7 @@ namespace VrGame.Bootstrap
         [SerializeField, Min(0)] private int startingBalance = 100;
         [SerializeField] private ShopCatalogAsset shopCatalog;
         [SerializeField] private Transform shopTabletAnchor;
+        [SerializeField] private ItemDefinitionAsset[] educationalStarterKits = Array.Empty<ItemDefinitionAsset>();
 
         private PlantGrowthController growthController;
         private IFertilizerApplicationView fertilizerApplicationView;
@@ -135,6 +136,8 @@ namespace VrGame.Bootstrap
         private OrderEventRelay orderEvents;
         private EconomyEventRelay economyEvents;
         private CompositeIndicatorProjectionSource indicatorSources;
+        private bool applicationFocused = true;
+        private bool applicationPaused;
 
         public SeedDispenseCoordinator SeedStorage { get; private set; }
         public PlantSeedCoordinator SeedPlanting { get; private set; }
@@ -208,6 +211,7 @@ namespace VrGame.Bootstrap
             economyEvents = new EconomyEventRelay();
             WarehouseInventory = new Inventory(InventoryId.New(), runtimeItems.Items, new InventorySink());
             PlayerInventory = new Inventory(InventoryId.New(), runtimeItems.Items, playerInventoryEvents);
+            AddMissingEducationalKits();
             for (var index = 0; index < initialStock.Length; index++)
             {
                 var entry = initialStock[index];
@@ -311,6 +315,28 @@ namespace VrGame.Bootstrap
             indicatorSources = new CompositeIndicatorProjectionSource(indicatorSource, deliveryIndicatorSource);
             indicatorPresenter.Observe(indicatorSources);
         }
+
+        public void RefillEducationalKits()
+        {
+            if (isActiveAndEnabled && applicationFocused && !applicationPaused && PlayerInventory != null)
+                AddMissingEducationalKits();
+        }
+
+        private void AddMissingEducationalKits()
+        {
+            foreach (var kit in educationalStarterKits)
+            {
+                if (kit == null || !PlayerInventory.TryGetQuantity(kit.GetId(), out var quantity))
+                    throw new InvalidOperationException("Учебный комплект не настроен в каталоге предметов.");
+                if (quantity == 0 && !PlayerInventory.Add(kit.GetId(), 1,
+                    new InventoryChangeContext("пополнение учебных комплектов", Guid.NewGuid())).Succeeded)
+                    throw new InvalidOperationException($"Не удалось выдать учебный комплект '{kit.GetId()}'.");
+            }
+        }
+
+        private void OnApplicationFocus(bool focused) => applicationFocused = focused;
+
+        private void OnApplicationPause(bool paused) => applicationPaused = paused;
 
         private void OnDestroy()
         {

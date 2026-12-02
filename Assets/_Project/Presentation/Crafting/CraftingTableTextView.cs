@@ -13,6 +13,10 @@ namespace VrGame.Presentation.Crafting
         [SerializeField] private Text requirementsText;
         [SerializeField] private Text statusText;
         [SerializeField] private Button confirmButton;
+        [SerializeField] private Text laboratoryText;
+        [SerializeField] private Button firstFormula;
+        [SerializeField] private Button secondFormula;
+        [SerializeField] private CraftingTableController controller;
 
         private static readonly Color SuccessColor = new Color(.35f, 1f, .45f);
         private static readonly Color MissingColor = new Color(1f, .78f, .2f);
@@ -78,8 +82,33 @@ namespace VrGame.Presentation.Crafting
                 requirements.AppendLine();
             }
             requirementsText.text = requirements.ToString();
-            confirmButton.interactable = selected.CanCraft;
+            RenderLaboratoryCard();
+            confirmButton.interactable = selected.CanCraft && (controller == null || controller.IsFormulaConfirmed);
             RenderStatus(snapshot);
+        }
+
+        private void RenderLaboratoryCard()
+        {
+            if (laboratoryText == null || controller == null)
+                return;
+
+            var card = controller.SelectedCard;
+            firstFormula.gameObject.SetActive(card != null);
+            secondFormula.gameObject.SetActive(card != null);
+            if (card == null)
+            {
+                laboratoryText.text = string.Empty;
+                return;
+            }
+
+            var confirmed = controller.IsFormulaConfirmed;
+            var prompt = confirmed ? $"Верно: {card.Formula}" :
+                controller.FormulaAnswer < 0 ? "Выберите формулу" : "Формула не совпала. Попробуйте ещё.";
+            laboratoryText.text = $"{card.Title}\n{card.Description}\n{prompt}";
+            firstFormula.GetComponentInChildren<Text>().text = card.First;
+            secondFormula.GetComponentInChildren<Text>().text = card.Second;
+            firstFormula.interactable = !confirmed;
+            secondFormula.interactable = !confirmed;
         }
 
         private void RenderStatus(CraftingTableSnapshot snapshot)
@@ -89,7 +118,9 @@ namespace VrGame.Presentation.Crafting
             {
                 case CraftingTableFeedback.None:
                     statusText.text = snapshot.SelectedRecipe.CanCraft
-                        ? "Ресурсы готовы"
+                        ? controller != null && !controller.IsFormulaConfirmed
+                            ? "Сначала проверьте формулу"
+                            : "Ресурсы готовы"
                         : "Недостаточно ресурсов";
                     statusText.color = snapshot.SelectedRecipe.CanCraft ? Color.white : MissingColor;
                     return;
