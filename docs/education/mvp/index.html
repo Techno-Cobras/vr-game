@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Оранжерея • VR-лаборатория</title>
+    <link rel="stylesheet" href="workshop.css" />
+    <script src="garden.js" defer></script>
+    <script src="workshop.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b>✳ &nbsp; Городская научная станция</b
+        ><button id="save">Сохранить смену</button
+        ><button id="open-report">Отчёт занятия</button>
+      </header>
+      <p id="save-state" role="status" hidden></p>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Учебная VR-лаборатория</p>
+          <h1>Оранжерея</h1>
+          <p>
+            Восстановите городскую научную станцию. Сдавайте заказы и вложите
+            заработанное в ботаническую экспозицию или аналитический кабинет.
+          </p>
+          <dl class="stats">
+            <div>
+              <dt>Баланс</dt>
+              <dd id="coins"></dd>
+            </div>
+            <div>
+              <dt>Сдано заказов</dt>
+              <dd id="complete"></dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <nav aria-label="Зоны мастерской" id="nav"></nav>
+      <section class="desk">
+        <article>
+          <h2 id="title" tabindex="-1"></h2>
+          <p id="intro"></p>
+          <div id="panel"></div>
+        </article>
+        <aside>
+          <figure class="map">
+            <canvas
+              id="garden"
+              width="760"
+              height="340"
+              aria-label="Иллюстрация мастерской со стеклянной теплицей и рабочим столом"
+            ></canvas>
+            <figcaption id="position"></figcaption>
+          </figure>
+          <section id="station"></section>
+          <hr />
+          <h3>Активный заказ</h3>
+          <div id="active"></div>
+          <hr />
+          <h3>Последнее действие</h3>
+          <p id="message" role="status" aria-live="polite"></p>
+          <details>
+            <summary>Правила занятия</summary>
+            <p>
+              Саженцы и удобрения уже на складе. Выберите один из пяти заказов.
+              Продукты остаются на складе между заказами. В теплице один ход
+              роста соответствует 15 игровым секундам. Между ходами время стоит.
+            </p>
+            <p>
+              Начальный баланс и запасы взяты из стартовой сцены VR Game. Выбор
+              из пяти постоянно доступных заказов, две грядки, пополнение
+              готовых образцов и ускорение времени — правила браузерного
+              занятия. Кнопка «Сохранить смену» запоминает прогресс в этом
+              браузере. При следующем открытии игра продолжится с сохранённого
+              хода. Кнопка «Новое занятие» в отчёте удаляет сохранение.
+            </p>
+          </details>
+        </aside>
+      </section>
+      <section id="report" hidden></section>
+      <footer>
+        Оранжерея • VR-лаборатория &nbsp; / &nbsp; Игровые монеты и виртуальные
+        образцы
+      </footer>
+    </main>
+  </body>
+</html>
