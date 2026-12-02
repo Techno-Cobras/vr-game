@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Заказ на базилик · Учебная теплица</title>
+<style>
+:root{color-scheme:light;--green:#214c38;--ink:#172b21;--cream:#f6f4ea;--line:#c3cabe}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.48 "Segoe UI",sans-serif}main{max-width:1120px;margin:auto;padding:26px 4vw}header{border-bottom:1px solid var(--ink);display:flex;align-items:center;justify-content:space-between;font-size:15px;padding-bottom:13px}header b{letter-spacing:.04em}
+h1,h2,h3,p{margin:0}h1{font:500 clamp(38px,6.6vw,82px)/1.07 Georgia,serif;letter-spacing:-.05em;margin:26px 0 8px}h2{font:500 27px/1.22 Georgia,serif}h3{font-size:17px}.intro{font-size:18px;max-width:790px}section{margin-top:24px}.workspace{display:grid;grid-template-columns:1fr 1.15fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}.field{position:relative;background:#dce6c8;display:flex;flex-direction:column;justify-content:space-between;padding:18px 22px}.field span,.cap{font:600 12px "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.13em}.field canvas{width:100%;height:auto;max-height:225px;object-fit:contain}.field strong{font:500 24px Georgia,serif}.work{padding:22px;background:#fffef9}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:17px 0}button{border:1px solid #79917c;background:white;color:var(--green);font:600 15px/1.3 "Segoe UI",sans-serif;text-align:left;padding:11px 12px;border-radius:4px;cursor:pointer}button:hover,button:focus-visible{background:var(--green);color:white}button:focus-visible,input:focus-visible{outline:3px solid #bd6512;outline-offset:2px}.notice{min-height:44px;background:#f1f3eb;padding:10px 12px;border-left:3px solid #738d66;font-size:15px}.numbers{display:grid;grid-template-columns:repeat(4,1fr);margin:0;border-bottom:1px solid var(--line)}.numbers div{padding:14px 0}.numbers dt{font-size:14px}.numbers dd{margin:0;font:500 29px Georgia,serif}.grid{display:grid;grid-template-columns:1fr 1fr;gap:32px}.grid p{margin-top:8px}summary{cursor:pointer;font-weight:600}details{margin-top:19px;border-top:1px solid var(--line);padding-top:12px}ol{padding-left:22px}li{margin:5px 0}label{display:block;margin:12px 0}input{font:inherit;width:100px;padding:8px}footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-size:13px}.restart{font-size:14px;padding:6px 12px}#result{border-left:4px solid var(--green);padding:10px 16px}.actions{margin-top:12px}.actions button{margin:5px 5px 0 0}[hidden]{display:none!important}
+@media(max-width:680px){.workspace,.grid{grid-template-columns:1fr}.grid{gap:18px}.field canvas{max-height:145px}.numbers{grid-template-columns:repeat(2,1fr)}.field,.work{padding:16px}.buttons{margin:12px 0}.notice{min-height:0}}
+@media print{body{background:white}header button,.workspace,.actions,form,details,footer{display:none}main{max-width:none}.grid{display:block}#log{display:block!important}#log summary{display:none}#log ol{display:block}.grid p{margin:4px 0}}
+</style>
+<main>
+<header><b>Учебная теплица</b><button class="restart" id="restart">Начать заново</button></header>
+<h1>Заказ на базилик</h1>
+<p class="intro">Выполните заказ на один игровой настой. Проследите, как меняются запасы после покупки, сбора урожая и изготовления предмета.</p>
+<section class="workspace" aria-label="Рабочее место"><div class="field"><span>Грядка 01</span><canvas width="500" height="250" id="plant" aria-hidden="true"></canvas><strong id="stage"></strong></div>
+<div class="work"><h2 id="task">Выберите действие</h2><div id="buttons" class="buttons"></div><form id="quiz" hidden><label for="answer">Для двух таких заказов нужно 4 единицы базилика. Сколько минимум саженцев потребуется, если начать без запасов?</label><input id="answer" required type="number" step="1" min="0" max="999" inputmode="numeric"> <button>Проверить</button></form><p id="feedback" class="notice" role="status"></p></div></section>
+<dl class="numbers" id="stock" aria-label="Остатки"></dl>
+<section id="result" hidden><h2>Итог занятия</h2><p id="score"></p><div class="actions"><button id="print">Печать отчёта</button></div></section>
+<section class="grid"><div><h2>Карточка заказа</h2><p>Купить один саженец за 5 монет. После полива с него можно собрать 3 единицы базилика. На один настой расходуется 2 единицы. За сдачу предмета заказчик заплатит 25 монет.</p></div>
+<div><h2>Преподавателю</h2><p>До первого хода попросите ученика предсказать остаток сырья и монет. После сдачи заказа сравните прогноз с журналом и предложите рассчитать ресурсы для двух заказов.</p></div></section>
+<details id="log"><summary>Журнал действий</summary><ol id="events"></ol></details>
+<footer>Браузерное упражнение по механикам VR Game. Рост ускорен, посадка и получение покупки объединены в один ход. Все количества и цены относятся к игровому миру.</footer>
+</main>
+<script>
+"use strict";
+const element = id => document.getElementById(id);
+const rules = { price: 5, yield: 3, cost: 2, reward: 25 };
+const actions = [
+  {label:"Купить и посадить", stage:0, hint:"Грядка уже занята или урожай для заказа собран.", change:s => {s.coins -= rules.price;}, message:"Саженец посажен. Рост остановился у индикатора воды."},
+  {label:"Полить", stage:1, hint:"Полив нужен, когда на занятой грядке появился запрос воды.", change:() => {}, message:"Запрос воды закрыт. После ускоренного роста базилик готов к сбору."},
+  {label:"Собрать урожай", stage:2, hint:"Собирать можно только созревшее растение.", change:s => {s.basil += rules.yield;}, message:"Собрано 3 единицы базилика. Теперь можно пользоваться столом изготовления."},
+  {label:"Изготовить настой", stage:3, hint:"Для изготовления нужны 2 единицы собранного базилика.", change:s => {s.basil -= rules.cost; s.item += 1;}, message:"Две единицы сырья обменены на один игровой настой."},
+  {label:"Сдать заказ", stage:4, hint:"Для сдачи нужен готовый настой в запасах.", change:s => {s.item -= 1; s.coins += rules.reward;}, message:"Заказ сдан. Получено 25 монет. Проверьте расчёт для следующего занятия."}
+];
+const stages = ["Свободная грядка","Требуется полив","Урожай созрел","Урожай собран","Настой готов","Заказ сдан"];
+let state;
+function record(message) {
+  const li = document.createElement("li"); li.textContent = message;
+  element("events").append(li); element("feedback").textContent = message;
+}
+function act(action) {
+  if (state.done || state.stage === actions.length) return;
+  if (state.stage !== action.stage) {
+    state.errors++; record(action.label + " — действие отклонено. " + action.hint); return;
+  }
+  action.change(state); state.stage++; record(action.message); render();
+}
+function drawPlant(stage) {
+  const c = element("plant").getContext("2d"); c.clearRect(0,0,500,250);
+  c.strokeStyle="#b3c5a5";c.lineWidth=1;
+  for(let x=10;x<500;x+=24){c.beginPath();c.moveTo(x,18);c.lineTo(x,234);c.stroke();}
+  for(let y=18;y<250;y+=24){c.beginPath();c.moveTo(10,y);c.lineTo(490,y);c.stroke();}
+  c.fillStyle="#9f5836";c.beginPath();c.moveTo(110,174);c.lineTo(390,174);c.lineTo(364,225);c.lineTo(135,225);c.fill();
+  c.fillStyle="#bb7449";c.fillRect(100,166,300,17);c.fillStyle="#67503c";c.fillRect(112,164,276,5);
+  if(stage===0)return;
+  const pairs=stage===1?2:stage===2?5:1;
+  c.strokeStyle="#355338";c.lineWidth=4;c.beginPath();c.moveTo(250,165);c.lineTo(250,160-pairs*22);c.stroke();
+  for(let i=0;i<pairs;i++){
+    const y=156-i*22,w=56-i*6;
+    for (const sign of [-1,1]){
+      c.save();c.translate(250,y);c.scale(sign,1);c.fillStyle=i%2?"#517747":"#365e40";c.beginPath();c.moveTo(0,0);c.bezierCurveTo(8,-21,w-6,-37,w,-30);c.bezierCurveTo(w-1,-10,24,7,0,0);c.fill();c.strokeStyle="#97b287";c.lineWidth=1;c.beginPath();c.moveTo(0,0);c.lineTo(w-4,-28);c.stroke();c.restore();
+    }
+  }
+}
+function render() {
+  element("stage").textContent=stages[state.stage];
+  drawPlant(state.stage);
+  element("stock").replaceChildren();
+  for(const [label,value] of [["Монеты",state.coins],["Базилик, ед.",state.basil],["Настой, шт.",state.item],["Заказ сдан",state.stage===5?"1 из 1":"0 из 1"]]){
+    const box=document.createElement("div"),name=document.createElement("dt"),count=document.createElement("dd");
+    name.textContent=label;count.textContent=value;box.append(name,count);element("stock").append(box);
+  }
+  element("buttons").hidden=state.stage===5;
+  element("quiz").hidden=state.stage!==5||state.done;
+  element("task").textContent=state.done?"Занятие завершено":state.stage===5?"Проверка расчёта":"Выберите действие";
+  element("result").hidden=!state.done;
+  if(state.done) element("score").textContent="Заказ выполнен. Остаток — "+state.basil+" ед. сырья и "+state.coins+" монет. Отклонённых действий — "+state.errors+". Ответ на задачу переноса получен с попытки № "+state.tries+".";
+}
+function reset(){
+  state={stage:0,coins:5,basil:0,item:0,errors:0,tries:0,done:false};
+  element("events").replaceChildren(); element("quiz").reset(); element("log").open=false;
+  record("На старте у вас 5 монет и свободная грядка.");render();
+}
+for(const action of actions){const button=document.createElement("button");button.textContent=action.label;button.onclick=()=>act(action);element("buttons").append(button);}
+element("quiz").onsubmit=e=>{
+  e.preventDefault(); if(state.stage!==5||state.done)return;
+  const answer=element("answer").valueAsNumber;
+  if(!Number.isInteger(answer)||answer<0)return;
+  state.tries++;
+  if(answer!==Math.ceil(2*rules.cost/rules.yield)){record("Ответ "+answer+" отклонён. Сравните урожай каждого целого саженца с потребностью в 4 единицы.");return;}
+  record("Верно. Один саженец даст 3 единицы, два дадут 6. После двух заказов останется 2 единицы.");
+  state.done=true;render();element("log").open=true;element("print").focus();
+};
+element("restart").onclick=()=>{if((state.stage===0&&state.errors===0)||window.confirm("Очистить журнал и начать занятие заново?"))reset();};
+element("print").onclick=()=>{element("log").open=true;window.print();};
+reset();
+</script></html>
