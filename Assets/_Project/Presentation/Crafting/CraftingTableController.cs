@@ -30,6 +30,7 @@ namespace VrGame.Presentation.Crafting
         private int lastIntentFrame = -1;
         private RecipeId lastIntentRecipe;
         private CraftResult lastIntentResult;
+        private int formulaAnswer = -1;
 
         public event Action<CraftingTableSnapshot> SnapshotChanged;
         public event Action<CraftResult> CraftCompleted;
@@ -39,6 +40,11 @@ namespace VrGame.Presentation.Crafting
             service != null && recipes != null && items != null && inventory != null && view != null;
         public int SelectedIndex => selectedIndex;
         public CraftingTableSnapshot Snapshot => snapshot;
+        internal int FormulaAnswer => formulaAnswer;
+        internal LaboratoryCard SelectedCard => snapshot?.SelectedRecipe == null
+            ? null
+            : LaboratoryCard.For(snapshot.SelectedRecipe.RecipeId.Value);
+        internal bool IsFormulaConfirmed => SelectedCard == null || formulaAnswer == SelectedCard.Correct;
 
         public void Configure(
             CraftingService craftingService,
@@ -49,6 +55,7 @@ namespace VrGame.Presentation.Crafting
             ICraftingTableView tableView = null)
         {
             Unsubscribe();
+            formulaAnswer = -1;
             service = craftingService ?? throw new ArgumentNullException(nameof(craftingService));
             recipes = recipeCatalog ?? throw new ArgumentNullException(nameof(recipeCatalog));
             items = itemCatalog ?? throw new ArgumentNullException(nameof(itemCatalog));
@@ -66,6 +73,7 @@ namespace VrGame.Presentation.Crafting
             if (!CanInteract || recipes.Definitions.Count == 0)
                 return;
             selectedIndex = (selectedIndex - 1 + recipes.Definitions.Count) % recipes.Definitions.Count;
+            formulaAnswer = -1;
             ResetIntent();
             feedback = CraftingTableFeedback.None;
             lastResult = null;
@@ -77,6 +85,7 @@ namespace VrGame.Presentation.Crafting
             if (!CanInteract || recipes.Definitions.Count == 0)
                 return;
             selectedIndex = (selectedIndex + 1) % recipes.Definitions.Count;
+            formulaAnswer = -1;
             ResetIntent();
             feedback = CraftingTableFeedback.None;
             lastResult = null;
@@ -85,7 +94,7 @@ namespace VrGame.Presentation.Crafting
 
         public CraftResult CraftSelected()
         {
-            if (!CanInteract || isSubmitting || snapshot?.SelectedRecipe == null)
+            if (!CanInteract || isSubmitting || snapshot?.SelectedRecipe == null || !IsFormulaConfirmed)
                 return null;
 
             var selected = snapshot.SelectedRecipe;
@@ -129,6 +138,18 @@ namespace VrGame.Presentation.Crafting
         }
 
         public void RequestCraftSelected() => CraftSelected();
+
+        public void SelectFirstFormula() => SelectFormula(0);
+
+        public void SelectSecondFormula() => SelectFormula(1);
+
+        private void SelectFormula(int answer)
+        {
+            if (!CanInteract || SelectedCard == null || IsFormulaConfirmed)
+                return;
+            formulaAnswer = answer;
+            RefreshView();
+        }
 
         public void RefreshView()
         {

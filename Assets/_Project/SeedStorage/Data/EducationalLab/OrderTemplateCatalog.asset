@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cee4e4fb2bb4974bb0117ece473ea12, type: 3}
+  m_Name: OrderTemplateCatalog
+  m_EditorClassIdentifier: VrGame.DataAssets::VrGame.DataAssets.Orders.OrderTemplateCatalogAsset
+  definitions:
+  - {fileID: 11400000, guid: 83bc2872260d43c3a21937c8674699b6, type: 2}
+  - {fileID: 11400000, guid: a993239f44bb47d0bed0c249dc879d5a, type: 2}
+  - {fileID: 11400000, guid: 1f7188e960e705d48ac5f4933f56cc89, type: 2}
+  - {fileID: 11400000, guid: 5d53a9b5ca519fa4fb2a80053b9d75a1, type: 2}
+  - {fileID: 11400000, guid: 1bb1e8f5b235f3c4ab3f58fb7a10eeb0, type: 2}

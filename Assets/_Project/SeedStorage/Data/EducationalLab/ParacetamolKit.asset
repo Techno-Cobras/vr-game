@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b03da884136d6b140a0ae7459c4ad47a, type: 3}
+  m_Name: ParacetamolKit
+  m_EditorClassIdentifier: VrGame.DataAssets::VrGame.DataAssets.ItemDefinitionAsset
+  id: item.lab.kit.paracetamol
+  displayName: "\u0413\u043E\u0442\u043E\u0432\u044B\u0439 \u043E\u0431\u0440\u0430\u0437\u0435\u0446
+    \u043F\u0430\u0440\u0430\u0446\u0435\u0442\u0430\u043C\u043E\u043B\u0430"
+  category: 5
+  representation: {fileID: 11400000, guid: 0655af87d1cee0143a4addd556b36033, type: 2}
+  maxStackSize: 1
+  allowsStackRepresentation: 0
