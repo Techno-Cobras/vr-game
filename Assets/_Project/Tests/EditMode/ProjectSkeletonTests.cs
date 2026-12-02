@@ -56,7 +56,10 @@ namespace VrGame.Tests.EditMode
             EditorSceneManager.OpenScene(ScenePath);
 
             var transforms = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
-            Assert.That(transforms.Count(value => value.name == "EnvironmentRoot"), Is.EqualTo(1));
+            var environment = transforms.Single(value => value.name == "EnvironmentRoot");
+            var floor = environment.Find("Пол теплицы").GetComponent<BoxCollider>();
+            Assert.That(floor.bounds.size.x, Is.GreaterThanOrEqualTo(8f));
+            Assert.That(floor.bounds.size.z, Is.GreaterThanOrEqualTo(9f));
             Assert.That(transforms.Any(value => value.name == "Зона выращивания"), Is.True);
             Assert.That(transforms.Any(value => value.name == "Зона изготовления"), Is.True);
             Assert.That(transforms.Any(value => value.name == "Зона доставки"), Is.True);
@@ -83,12 +86,17 @@ namespace VrGame.Tests.EditMode
 
         [TestCase("Assets/_Project/SeedStorage/Prefabs/BasilPlant.prefab")]
         [TestCase("Assets/_Project/SeedStorage/Prefabs/MintPlant.prefab")]
-        public void MaturePlantPrefabs_UseStemAndLeafComposition(string path)
+        public void MaturePlantPrefabs_UseAuthoredMeshWithStemAndLeafMaterials(string path)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             Assert.That(prefab, Is.Not.Null);
-            Assert.That(prefab.transform.Find("Стебель"), Is.Not.Null);
-            Assert.That(prefab.GetComponentsInChildren<Transform>(true).Count(value => value.name.StartsWith("Лист")), Is.GreaterThanOrEqualTo(4));
+            var mesh = prefab.GetComponent<MeshFilter>().sharedMesh;
+            Assert.That(mesh, Is.Not.Null);
+            Assert.That(AssetDatabase.GetAssetPath(mesh), Does.StartWith("Assets/_Project/"));
+            Assert.That(mesh.subMeshCount, Is.EqualTo(3));
+            Assert.That(prefab.GetComponent<MeshRenderer>().sharedMaterials.All(material => material != null), Is.True);
+            Assert.That(mesh.bounds.min.y, Is.EqualTo(0f).Within(.0001f));
+            Assert.That(prefab.GetComponentInChildren<Collider>(), Is.Null);
         }
 
         [Test]

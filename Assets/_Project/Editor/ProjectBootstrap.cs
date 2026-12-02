@@ -258,6 +258,7 @@ namespace VrGame.Editor
             CreateEnvironment();
             CreateWorldSpaceUi();
             SeedStorageAssetBuilder.BuildAndWire(scene);
+            GreenhouseSurfaceBuilder.Apply();
 
             if (UnityEngine.Object.FindObjectsByType<XROrigin>(FindObjectsSortMode.None).Length != 1)
                 throw new InvalidOperationException("Стартовая сцена должна содержать ровно один XR Origin.");
